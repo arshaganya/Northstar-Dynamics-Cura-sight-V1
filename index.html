@@ -1,0 +1,337 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Northstar Dynamics | Cura-Sight V1</title>
+<style>
+:root{--ink:#14233a;--navy:#1d3b66;--cy:#14a3b3;--ln:#cdd7e2;--pan:rgba(255,255,255,.9)}
+*{box-sizing:border-box}html,body{margin:0;height:100%;overflow:hidden;font:13px/1.45 "Segoe UI",system-ui,sans-serif;color:var(--ink);background:radial-gradient(120% 90% at 50% 25%,#f7f9fb,#d3dce5)}
+canvas#gl,#lab{position:fixed;inset:0;width:100%;height:100%}canvas#gl{touch-action:none}#lab{pointer-events:none}
+header{position:fixed;top:0;left:0;right:0;height:56px;display:flex;align-items:center;gap:16px;padding:0 14px;background:var(--pan);border-bottom:1px solid var(--ln);backdrop-filter:blur(8px);z-index:5}
+.brand{display:flex;align-items:center;gap:10px;white-space:nowrap}.brand b{font-size:14px;letter-spacing:.06em;color:var(--navy)}.brand span{display:block;font-size:11px;color:#51657d}
+nav{display:flex;gap:2px;overflow-x:auto;margin-left:auto}nav button,.bar button,.pnl button{font:inherit;color:var(--ink);background:none;border:1px solid transparent;border-radius:6px;padding:6px 10px;cursor:pointer;white-space:nowrap}
+nav button:hover,.bar button:hover,.pnl button:hover{background:#e6edf4}nav button.on{background:var(--navy);color:#fff}button:focus-visible,input:focus-visible,summary:focus-visible{outline:2px solid var(--cy);outline-offset:1px}
+#side{position:fixed;top:66px;right:10px;bottom:96px;width:330px;overflow:auto;background:var(--pan);border:1px solid var(--ln);border-radius:10px;padding:14px;z-index:4;backdrop-filter:blur(8px)}
+#side.min{display:none}#tg{position:fixed;top:64px;right:10px;z-index:6;display:none}
+h2{font-size:15px;margin:0 0 6px;color:var(--navy)}h3{font-size:12px;margin:12px 0 4px;color:#51657d}p{margin:4px 0}
+.row{display:flex;gap:6px;flex-wrap:wrap;margin:6px 0}.pnl button{border-color:var(--ln);background:#fff}.pnl button.on{background:var(--cy);color:#fff;border-color:var(--cy)}
+.sl{display:grid;grid-template-columns:34px 1fr 52px;align-items:center;gap:6px;margin:6px 0}.sl input{width:100%;accent-color:var(--cy)}
+.warn{font-size:11px;color:#6a5a2a;background:#fbf4dc;border-radius:6px;padding:6px 8px;margin-top:10px}
+details{border-top:1px solid var(--ln);padding:6px 0}summary{cursor:pointer;font-weight:600}
+.bar{position:fixed;left:10px;right:10px;bottom:8px;display:flex;gap:6px;flex-wrap:wrap;justify-content:center;z-index:4}.bar button{background:var(--pan);border-color:var(--ln)}
+#flow{position:fixed;left:10px;right:360px;bottom:58px;display:flex;flex-direction:column;align-items:center;gap:4px;z-index:4;pointer-events:none}
+#flow .st{display:flex;align-items:center;gap:6px;pointer-events:auto}#flow button{font:inherit;font-weight:700;letter-spacing:.08em;padding:8px 18px;border:1px solid var(--navy);background:var(--pan);color:var(--navy);border-radius:6px;cursor:pointer}
+#flow button.on{background:var(--navy);color:#fff}#flow i{color:#51657d;font-style:normal}#stat{font-size:11px;color:#34485f;background:var(--pan);padding:2px 10px;border-radius:10px;border:1px solid var(--ln)}
+#mapbox{position:fixed;left:12px;top:70px;z-index:4;background:#0d1b2a;border-radius:8px;padding:6px;display:none;border:1px solid #2b4a66}#map{width:min(420px,42vw);height:auto;display:block;border-radius:4px}
+#splash{position:fixed;inset:0;z-index:20;background:radial-gradient(100% 80% at 50% 30%,#fff,#cfd9e3);display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:6px;transition:opacity .6s}
+#splash h1{margin:8px 0 0;font-size:30px;letter-spacing:.12em;color:var(--navy)}#splash small{letter-spacing:.3em;color:#51657d}#splash .tag{font-size:16px;margin:10px 0 18px}
+#splash button{font:inherit;background:var(--navy);color:#fff;border:0;border-radius:6px;padding:10px 26px;cursor:pointer}#err{position:fixed;inset:60px 20px auto;z-index:30;background:#fde8e8;color:#7a1d1d;padding:12px;border-radius:8px;display:none}
+@media(max-width:900px){#side{top:auto;bottom:96px;left:10px;right:10px;width:auto;height:34vh}#flow{right:10px;bottom:130px}#tg{display:block;top:auto;bottom:64px;right:10px}.brand span{display:none}#side.min{display:none}}
+@media(prefers-reduced-motion:reduce){#splash{transition:none}}
+</style></head><body>
+<canvas id="gl" aria-label="Interactive 3D model of Cura-Sight V1"></canvas><canvas id="lab"></canvas>
+<header><div class="brand"><svg width="30" height="30" viewBox="-50 -50 100 100"><path d="M0-48 7-7 48 0 7 7 0 48-7 7-48 0-7-7Z" fill="#1d3b66"/><path d="M0-48 7-7 0 0Z M48 0 7 7 0 0Z M0 48-7 7 0 0Z M-48 0-7-7 0 0Z" fill="#b9c6d4"/><path d="M-30-30-5-5M30-30 5-5M30 30 5 5M-30 30-5 5" stroke="#1d3b66" stroke-width="7"/></svg><div><b>NORTHSTAR DYNAMICS</b><span>Cura-Sight V1 · 3D Wound Assessment &amp; Non-Contact Care Platform</span></div></div><nav id="nav" aria-label="Sections"></nav></header>
+<aside id="side" class="pnl"></aside><button id="tg" class="pnl" style="background:var(--pan);border:1px solid var(--ln);border-radius:6px;padding:6px 10px">Panel</button>
+<div id="mapbox"><canvas id="map" width="512" height="320"></canvas></div>
+<div id="flow"><div id="stat"></div><div class="st"><button data-m="scan">SCAN</button><i>→</i><button data-m="map">MAP</button><i>→</i><button data-m="care">CARE</button></div><div id="mlab" style="font-size:11px;color:#34485f"></div></div>
+<div class="bar" id="presets"></div>
+<div id="splash"><svg width="84" height="84" viewBox="-50 -50 100 100"><path d="M0-48 7-7 48 0 7 7 0 48-7 7-48 0-7-7Z" fill="#1d3b66"/><path d="M0-48 7-7 0 0Z M48 0 7 7 0 0Z M0 48-7 7 0 0Z M-48 0-7-7 0 0Z" fill="#b9c6d4"/></svg><small>NORTHSTAR DYNAMICS</small><h1>CURA-SIGHT V1</h1><div class="tag">See. Measure. Care.</div><button id="go">Open the visualiser</button><p style="font-size:11px;color:#51657d;max-width:420px">Conceptual product visualiser of a proposed design. Not clinically validated. Clinician-supervised operation only.</p></div>
+<div id="err"></div>
+<script>
+'use strict';
+(function(){
+const $=s=>document.querySelector(s),clamp=(v,a,b)=>Math.max(a,Math.min(b,v)),D2R=Math.PI/180;
+function fail(m){const e=$('#err');e.textContent=m;e.style.display='block'}
+try{main()}catch(e){fail('Could not start the visualiser: '+e.message+'. Use a current browser with WebGL enabled.');console.error(e)}
+function main(){
+/* ===== MATH (column-major 4x4) ===== */
+const I=()=>new Float32Array([1,0,0,0,0,1,0,0,0,0,1,0,0,0,0,1]),I0=I();
+function mul(a,b){const o=new Float32Array(16);for(let c=0;c<4;c++)for(let r=0;r<4;r++){let s=0;for(let k=0;k<4;k++)s+=a[k*4+r]*b[c*4+k];o[c*4+r]=s}return o}
+const X=(...m)=>m.reduce(mul),T=(x,y,z)=>{const m=I();m[12]=x;m[13]=y;m[14]=z;return m},Sc=(x,y,z)=>{const m=I();m[0]=x;m[5]=y;m[10]=z;return m};
+const RX=a=>{const c=Math.cos(a),s=Math.sin(a),m=I();m[5]=c;m[6]=s;m[9]=-s;m[10]=c;return m},RY=a=>{const c=Math.cos(a),s=Math.sin(a),m=I();m[0]=c;m[2]=-s;m[8]=s;m[10]=c;return m},RZ=a=>{const c=Math.cos(a),s=Math.sin(a),m=I();m[0]=c;m[1]=s;m[4]=-s;m[5]=c;return m};
+const cr=(u,v)=>[u[1]*v[2]-u[2]*v[1],u[2]*v[0]-u[0]*v[2],u[0]*v[1]-u[1]*v[0]],nrm=v=>{const l=Math.hypot(...v)||1;return v.map(a=>a/l)};
+const wp=(m,v)=>[m[0]*v[0]+m[4]*v[1]+m[8]*v[2]+m[12],m[1]*v[0]+m[5]*v[1]+m[9]*v[2]+m[13],m[2]*v[0]+m[6]*v[1]+m[10]*v[2]+m[14]];
+const wd=(m,v)=>[m[0]*v[0]+m[4]*v[1]+m[8]*v[2],m[1]*v[0]+m[5]*v[1]+m[9]*v[2],m[2]*v[0]+m[6]*v[1]+m[10]*v[2]];
+function persp(f,a,n,fa){const t=1/Math.tan(f/2),m=new Float32Array(16);m[0]=t/a;m[5]=t;m[10]=(fa+n)/(n-fa);m[11]=-1;m[14]=2*fa*n/(n-fa);return m}
+function look(e,c){const z=nrm([e[0]-c[0],e[1]-c[1],e[2]-c[2]]),x=nrm(cr([0,1,0],z)),y=cr(z,x);return new Float32Array([x[0],y[0],z[0],0,x[1],y[1],z[1],0,x[2],y[2],z[2],0,-(x[0]*e[0]+x[1]*e[1]+x[2]*e[2]),-(y[0]*e[0]+y[1]*e[1]+y[2]*e[2]),-(z[0]*e[0]+z[1]*e[1]+z[2]*e[2]),1])}
+function nm(m){const a=[m[0],m[1],m[2]],b=[m[4],m[5],m[6]],c=[m[8],m[9],m[10]];return new Float32Array([...cr(b,c),...cr(c,a),...cr(a,b)])}
+function segM(p,q,sx,sz,pad){const d=[q[0]-p[0],q[1]-p[1],q[2]-p[2]],L=Math.hypot(...d)||1e-6,y=d.map(v=>v/L),s0=Math.abs(y[0])<.9?[1,0,0]:[0,1,0],z=nrm(cr(s0,y)),x=cr(y,z),m=[(p[0]+q[0])/2,(p[1]+q[1])/2,(p[2]+q[2])/2];
+return new Float32Array([...x.map(v=>v*sx),0,...y.map(v=>v*(L+(pad||0))),0,...z.map(v=>v*sz),0,...m,1])}
+const bez=(a,b,c,n)=>Array.from({length:n+1},(_,i)=>{const t=i/n,u=1-t;return[0,1,2].map(k=>u*u*a[k]+2*u*t*b[k]+t*t*c[k])});
+
+/* ===== WEBGL ===== */
+const cv=$('#gl'),gl=cv.getContext('webgl',{antialias:true,alpha:true})||cv.getContext('experimental-webgl');
+if(!gl)throw new Error('WebGL unavailable');
+cv.addEventListener('webglcontextlost',e=>{e.preventDefault();fail('The graphics context was lost. Reload the page to continue.')});
+const PRE='#ifdef GL_FRAGMENT_PRECISION_HIGH\nprecision highp float;\n#else\nprecision mediump float;\n#endif\n';
+function prog(vs,fs){const mk=(t,s)=>{const h=gl.createShader(t);gl.shaderSource(h,s);gl.compileShader(h);if(!gl.getShaderParameter(h,gl.COMPILE_STATUS))throw new Error(gl.getShaderInfoLog(h));return h};const p=gl.createProgram();gl.attachShader(p,mk(gl.VERTEX_SHADER,vs));gl.attachShader(p,mk(gl.FRAGMENT_SHADER,PRE+fs));gl.linkProgram(p);if(!gl.getProgramParameter(p,gl.LINK_STATUS))throw new Error(gl.getProgramInfoLog(p));return p}
+const P1=prog(`attribute vec3 p,n;attribute vec2 t;uniform mat4 uVP,uM;uniform mat3 uN;varying vec3 vN,vW;varying vec2 vT;
+void main(){vec4 w=uM*vec4(p,1.);vW=w.xyz;vN=uN*n;vT=t;gl_Position=uVP*w;}`,
+`varying vec3 vN,vW;varying vec2 vT;uniform vec3 uC,uEye;uniform float uMet,uMode,uA,uHi;uniform sampler2D uTex;
+void main(){
+ if(uMode>3.5){gl_FragColor=vec4(uC,1.);return;}
+ if(uMode>2.5){float d=length(vT-.5)*2.;gl_FragColor=vec4(uC,uA*(1.-smoothstep(.15,1.,d)));return;}
+ if(uMode>1.5){gl_FragColor=vec4(texture2D(uTex,vec2(vT.x,1.-vT.y)).rgb,1.);return;}
+ if(uMode>.5){gl_FragColor=vec4(uC,uA);return;}
+ vec3 n=normalize(vN),v=normalize(uEye-vW);if(dot(n,v)<0.)n=-n;
+ vec3 L1=normalize(vec3(.5,1.,.6)),L2=normalize(vec3(-.7,.4,-.5));
+ float d=max(dot(n,L1),0.)*.72+max(dot(n,L2),0.)*.22;
+ vec3 col=uC*(.34+.24*(.5+.5*n.y)+d*.6);
+ vec3 r=reflect(-v,n);
+ vec3 env=mix(vec3(.30,.33,.38),vec3(.95,.97,1.),smoothstep(-.3,.7,r.y))+.55*exp(-pow((r.y-.3)*5.,2.));
+ vec3 h=normalize(L1+v);float sp=pow(max(dot(n,h),0.),mix(36.,100.,uMet));
+ col=mix(col,uC*env,uMet)+sp*mix(.16,.55,uMet);
+ col+=uHi*vec3(.04,.42,.5)*(.4+1.6*pow(1.-max(dot(n,v),0.),3.));
+ gl_FragColor=vec4(col,uA);}`);
+const P2=prog(`attribute vec4 q;uniform mat4 uVP;uniform float uS;varying float vF;void main(){vec4 p=uVP*vec4(q.xyz,1.);gl_Position=p;vF=q.w;gl_PointSize=uS/p.w;}`,
+`varying float vF;void main(){float d=length(gl_PointCoord-.5)*2.;gl_FragColor=vec4(.8,.92,1.,vF*.6*(1.-d*d)*step(d,1.));}`);
+const loc=(p,n)=>gl.getUniformLocation(p,n),U={};['uVP','uM','uN','uC','uEye','uMet','uMode','uA','uHi'].forEach(n=>U[n]=loc(P1,n));
+const U2={uVP:loc(P2,'uVP'),uS:loc(P2,'uS')};
+
+/* ===== PROCEDURAL MESHES (interleaved pos3 nrm3 uv2) ===== */
+function mk(V,Ix){const vb=gl.createBuffer(),ib=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,vb);gl.bufferData(gl.ARRAY_BUFFER,new Float32Array(V),gl.STATIC_DRAW);gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER,ib);gl.bufferData(gl.ELEMENT_ARRAY_BUFFER,new Uint16Array(Ix),gl.STATIC_DRAW);return{vb,ib,n:Ix.length}}
+function mBox(){const V=[],Ix=[];[[1,0,0],[-1,0,0],[0,1,0],[0,-1,0],[0,0,1],[0,0,-1]].forEach(n=>{const k=n.findIndex(a=>a),u=(k+1)%3,v=(k+2)%3,b=V.length/8;[[-1,-1],[1,-1],[1,1],[-1,1]].forEach(([p,q])=>{const o=[0,0,0];o[k]=n[k]*.5;o[u]=p*.5;o[v]=q*.5;V.push(...o,...n,(p+1)/2,(q+1)/2)});Ix.push(b,b+1,b+2,b,b+2,b+3)});return mk(V,Ix)}
+function mCyl(N){const V=[],Ix=[];for(let i=0;i<=N;i++){const a=i/N*6.2832,c=Math.cos(a),s=Math.sin(a);V.push(.5*c,.5,.5*s,c,0,s,i/N,1,.5*c,-.5,.5*s,c,0,s,i/N,0)}for(let i=0;i<N;i++){const b=i*2;Ix.push(b,b+1,b+2,b+1,b+3,b+2)}
+[.5,-.5].forEach(y=>{const b=V.length/8,ny=y*2;V.push(0,y,0,0,ny,0,.5,.5);for(let i=0;i<=N;i++){const a=i/N*6.2832;V.push(.5*Math.cos(a),y,.5*Math.sin(a),0,ny,0,.5,.5)}for(let i=0;i<N;i++)Ix.push(b,b+1+i,b+2+i)});return mk(V,Ix)}
+function mSph(A,B){const V=[],Ix=[];for(let j=0;j<=B;j++){const f=j/B*Math.PI;for(let i=0;i<=A;i++){const t=i/A*6.2832,x=Math.sin(f)*Math.cos(t),y=Math.cos(f),z=Math.sin(f)*Math.sin(t);V.push(x/2,y/2,z/2,x,y,z,i/A,j/B)}}for(let j=0;j<B;j++)for(let i=0;i<A;i++){const a=j*(A+1)+i,b=a+A+1;Ix.push(a,b,a+1,a+1,b,b+1)}return mk(V,Ix)}
+function mSweep(r0,r1,w,a0,a1,N){const V=[],Ix=[],side=(pa,pb,nf)=>{const b=V.length/8;for(let i=0;i<=N;i++){const a=a0+(a1-a0)*i/N,s=Math.sin(a),c=Math.cos(a),n=nf(s,c);[pa,pb].forEach(([r,z],k)=>V.push(r*s,r*c,z,...n,i/N,k))}for(let i=0;i<N;i++){const q=b+i*2;Ix.push(q,q+1,q+2,q+1,q+3,q+2)}};
+side([r1,-w/2],[r1,w/2],(s,c)=>[s,c,0]);side([r0,-w/2],[r0,w/2],(s,c)=>[-s,-c,0]);side([r0,w/2],[r1,w/2],()=>[0,0,1]);side([r0,-w/2],[r1,-w/2],()=>[0,0,-1]);
+[[a0,-1],[a1,1]].forEach(([a,g])=>{const s=Math.sin(a),c=Math.cos(a),n=[g*c,-g*s,0],b=V.length/8;[[r0,-w/2],[r1,-w/2],[r1,w/2],[r0,w/2]].forEach(([r,z])=>V.push(r*s,r*c,z,...n,0,0));Ix.push(b,b+1,b+2,b,b+2,b+3)});return mk(V,Ix)}
+const ub=mBox(),uc=mCyl(28),us=mSph(18,12),quad=mk([-.5,-.5,0,0,0,1,0,0,.5,-.5,0,0,0,1,1,0,.5,.5,0,0,0,1,1,1,-.5,.5,0,0,0,1,0,1],[0,1,2,0,2,3]);
+const pyr=mk([0,0,0,0,1,0,.5,1,.5,-.5,-1,.5,0,1,0,.5,1,.5,0,0,0,0,1,0,.5,1,.5,.5,-1,.5,0,1,0,.5,1,.5,0,0,0,0,1,0,.5,1,.5,.5,-1,-.5,0,1,0,.5,1,.5,0,0,0,0,1,0,.5,1,.5,-.5,-1,-.5,0,1,0,.5,1,.5],[0,1,2,3,4,5,6,7,8,9,10,11].map(i=>i));
+const ARCH=mSweep(.55,.65,.12,-1.5708,1.5708,56),ACC=mSweep(.585,.615,.004,-1.45,1.45,48),TRK=mSweep(.532,.55,.07,-1.5708,1.5708,56),BELT=mSweep(.575,.62,.03,-1.5,1.5,40),ARC=mSweep(.7,.712,.012,-.7,.7,30);
+const tex=gl.createTexture();gl.bindTexture(gl.TEXTURE_2D,tex);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MAG_FILTER,gl.LINEAR);
+const pbuf=gl.createBuffer();
+
+/* ===== STATE ===== */
+const GR=['bed','rail','clamp','arch','zcar','thcar','ract','optic','mist','dock','motor','cable'];
+const OFF={bed:[0,-.5,0],clamp:[0,-.25,0],rail:[0,.1,0],zcar:[0,.35,0],arch:[0,.75,0],thcar:[.85,.85,0],ract:[.9,.5,0],dock:[.9,.2,0],optic:[-.4,-.05,.35],mist:[.55,-.05,.35],motor:[0,.2,-.45],cable:[0,.12,0]};
+const HOME={z:.45,th:0,r:0},RMAX=.13,CY=.62;
+const S={z:HOME.z,th:0,r:0,zo:0,exp:0,expT:0,sec:false,mode:'free',tab:'ov',sel:null,dO:0,dM:1,want:'optic',latch:0,cart:0,mapP:0,scan:false,spray:false,demo:false,labels:true,follow:false};
+const TG={...HOME};
+const C={bed:['Bed interface','Hospital bed or couch that carries the patient and provides the mounting points for the retrofit.','Foundation of the assembly. The machine is a separate attachment on the side frame; the bed is not custom.','The existing frame carries the arch loads through the mounting clamps.','Mounting clamps fix to it; longitudinal rails run beside it.'],
+rail:['Longitudinal support rails','Two parallel guide rails that carry the whole C-arch assembly along the bed (Z-axis).','Run along both sides of the mattress, held off the bed frame by clamps.','Linear guide profile with rail carriages; a lead-screw or belt drive moves the arch carriages.','Carry the Z-axis carriages; mounted by the clamps.'],
+clamp:['Mounting clamps','Adjustable clamping brackets that fix the rails to the bed frame.','Between the bed side frame and each rail.','Clamp screw tightens on the frame so the machine can be retrofitted and removed.','Transfer rail loads into the bed interface.'],
+arch:['C-arch','Rigid curved structure that guides the toolhead carriage around the treatment area.','Spans the bed, with a leg on each rail carriage.','A curved track and gear rack on the inner surface guide the theta carriage along the arch.','Supported by the Z-axis carriages; hosts the theta carriage.'],
+zcar:['Z-axis carriage','Moves the complete C-arch along the bed.','Under each arch leg, riding on the rails.','Rail shoes slide on the guide; the drive pulls both carriages together.','Carries the arch, so the arch, theta carriage and toolhead all travel with it.'],
+thcar:['θ-axis carriage','Moves the toolhead around the curvature of the arch.','Rides the inner track of the C-arch.','Rollers engage the arch; a motor and pinion on the carriage drive along the track.','Carries the R-axis actuator; moves on the arch only.'],
+ract:['R-axis actuator','Moves the toolhead radially towards or away from the treatment surface.','Hangs from the theta carriage, pointing at the arch centre.','Linear guide with lead screw; a block carries the docking interface.','Moves the dock and module along the radius; independent from Z and θ.'],
+optic:['Optical scanning module','Non-contact acquisition of wound surface data.','Docked on the R-axis carriage in SCAN and MAP.','RGB camera and depth sensor behind dark windows. A thermal sensor is optional and is not an infection diagnostic.','Shares the dock with the saline mist module; never combined with it.'],
+mist:['Saline mist applicator','Separate module for clinician-supervised, non-contact saline mist application.','Docked on the R-axis carriage in CARE only.','Ultrasonic transducer atomises saline from a fluid inlet to a nozzle. Its operating parameters require independent validation.','Uses the dock fluid line; the optical module is detached while it is fitted.'],
+dock:['Quick-change docking interface','Common interface that lets either module attach to the same carriage.','On the R-axis block, below the actuator.','Locking latch, alignment dowels, power and data connector, fluid port and an ID chip.','Connects the R-axis to whichever module is fitted.'],
+motor:['Motor and drive assemblies','Actuation for the Z, θ and R axes.','Z motors at the head end of the rails; θ and R motors on the carriages.','Stepper-style motors shown as a plausible representation. Final drive choice is under development.','Each motor drives one axis.'],
+cable:['Cable and fluid routing','Carries power, data and saline to the moving assemblies.','Drag chains along the rails, cable runs on the carriages, tubing and a saline bag.','Chains fold with the Z motion; slack allows θ and R travel. Tubing is only connected to the mist module.','Serves motors, sensors and the mist applicator.']};
+const ANCH={bed:['W',[.46,.3,.7]],rail:['W',[.6,.5,-.75]],clamp:['W',[.56,.4,.3]],arch:['Z',[0,1.22,0]],zcar:['Z',[.6,.56,0]],thcar:['A',[0,.6,0]],ract:['A',[0,.36,0]],optic:['O',[0,-.05,0]],mist:['M',[0,-.06,0]],dock:['B',[0,-.045,0]],motor:['W',[.6,.5,-1.12]],cable:['W',[.69,.5,-.2]]};
+let FR={},calls=[],par=[],clock=0;
+
+/* ===== SCENE (rebuilt every frame from state) ===== */
+const W_=[.93,.94,.95],GY=[.78,.8,.83],GRN=[.2,.22,.25],AL=[.76,.78,.81],CYN=[.1,.66,.74],GLS=[.02,.04,.07],BK=[.05,.05,.06],CRM=[.9,.88,.82];
+function scene(){
+ const e=S.exp;calls.length=0;const EX={};for(const g in OFF)EX[g]=T(OFF[g][0]*e,OFF[g][1]*e,OFF[g][2]*e);
+ const add=(me,F,L,col,g,o)=>{if(o&&o.int&&!S.sec)return;const c={me,col,g,a:1,met:0,mode:0,...o};c.m=X(EX[g]||I0,F,L);if(o&&o.sh&&S.sec)c.a=.16;calls.push(c)};
+ const Bx=(g,F,x,y,z,w,h,d,c,o)=>add(ub,F,X(T(x,y,z),Sc(w,h,d)),c,g,o),Cy=(g,F,x,y,z,r,h,ax,c,o)=>add(uc,F,X(T(x,y,z),ax=='x'?RZ(1.5708):ax=='z'?RX(1.5708):I0,Sc(2*r,h,2*r)),c,g,o),Sp=(g,F,x,y,z,a,b,d,c,o)=>add(us,F,X(T(x,y,z),Sc(a,b,d)),c,g,o);
+ const M={met:.85},SH={sh:1},zz=S.z+S.zo,Zm=T(0,0,zz),Am=X(Zm,T(0,CY,0),RZ(-S.th)),yb=.40-S.r,Bm=X(Am,T(0,yb,0)),k=1-Math.min(1,e*4),dO=S.dO*k,dM=S.dM*k;
+ const mf=d=>X(Am,T(0,yb-.06-.12*Math.min(1,d*2),.6*Math.max(0,d*2-1))),Mo=mf(dO),Mm=mf(dM);FR={W:I0,Z:Zm,A:Am,B:Bm,O:Mo,M:Mm,EX};
+ /* environment */
+ const camLow=camPos()[1]<.02;
+ if(!camLow)add(quad,I0,X(T(0,-.004,0),RX(-1.5708),Sc(14,14,1)),[.8,.84,.88],'env',{mode:3,a:.95,nd:1});
+ add(quad,I0,X(T(0,.001,0),RX(-1.5708),Sc(1.5,3,1)),[0,0,0],'env',{mode:3,a:.3,nd:1});
+ /* bed */
+ const bd=(x,y,z,w,h,d,c,o)=>Bx('bed',I0,x,y,z,w,h,d,c,o);
+ bd(0,.43,0,.88,.14,1.9,[.82,.9,.9]);bd(0,.35,0,.92,.025,1.95,GY,M);
+ [-1,1].forEach(s=>{bd(s*.46,.3,0,.05,.06,1.9,CRM);bd(s*.35,.15,0,.045,.05,1.7,CRM);[-.85,.85].forEach(z=>{Cy('bed',I0,s*.42,.16,z,.022,.28,'y',CRM);Cy('bed',I0,s*.42,.04,z,.045,.05,'z',GRN)});Cy('bed',I0,s*.42,.04,0,.0,0,'y',GRN,{a:0})});
+ bd(0,.15,-.85,.8,.04,.05,CRM);bd(0,.15,.85,.8,.04,.05,CRM);bd(0,.5,-1.0,.96,.42,.05,CRM);bd(0,.46,1.0,.96,.34,.05,CRM);
+ /* patient (non-graphic) */
+ const pt=(g,x,y,z,a,b,c,col)=>Sp('env',I0,x,y,z,a,b,c,col);
+ Bx('env',I0,0,.53,-.83,.34,.06,.2,W_);pt(0,0,.6,-.83,.17,.17,.19,[.86,.66,.56]);pt(0,0,.64,-.83,.18,.1,.19,[.55,.55,.58]);
+ add(uc,I0,X(T(0,.58,-.52),RX(1.5708),Sc(.4,.38,.14)),[.62,.74,.86],'env');
+ add(uc,I0,X(T(0,.56,-.1),RX(1.5708),Sc(.56,.55,.18)),[.9,.93,.97],'env');
+ [0,-.15].forEach(x=>{add(uc,I0,X(T(x,.56,.47),RX(1.5708),Sc(.12,.66,.12)),[.86,.66,.56],'env');pt(0,x,.555,.84,.1,.07,.17,[.86,.66,.56])});
+ pt(0,0,CY-.006,.45,.075,.02,.1,[.68,.3,.3]);pt(0,0,CY-.003,.45,.055,.02,.075,[.5,.16,.2]);
+ /* rails, clamps, Z drive */
+ [-1,1].forEach(s=>{const x=s*.6;
+  Bx('rail',I0,x,.5,0,.06,.055,2.1,AL,{...M,sh:1});Bx('rail',I0,x,.532,0,.03,.012,2.1,GRN,M);Bx('rail',I0,x,.5,-1.07,.08,.075,.04,GRN);Bx('rail',I0,x,.5,1.07,.08,.075,.04,GRN);
+  Cy('rail',I0,x,.5,0,.008,2.0,'z',AL,{...M,int:1});
+  Bx('motor',I0,x,.5,-1.13,.056,.056,.056,BK);Cy('motor',I0,x,.5,-1.09,.02,.012,'z',AL,M);Cy('motor',I0,x,.5,-1.075,.008,.02,'z',AL,M);
+  [-.8,-.3,.3,.8].forEach(z=>{Bx('clamp',I0,s*.54,.4,z,.13,.025,.06,AL,M);Bx('clamp',I0,x,.44,z,.05,.1,.06,AL,M);Cy('clamp',I0,s*.5,.36,z,.012,.09,'y',AL,M);Cy('clamp',I0,s*.5,.3,z,.022,.02,'y',CYN)});
+  /* arch carriage shoe + leg */
+  Bx('zcar',Zm,x,.555,0,.1,.05,.26,W_,SH);Bx('zcar',Zm,x,.555,.131,.098,.03,.004,[.9,.3,.1]);Bx('zcar',Zm,x,.555,-.131,.098,.03,.004,[.9,.3,.1]);Bx('zcar',Zm,x,.625,0,.12,.1,.15,W_,SH);
+  Bx('zcar',Zm,s*.66,.56,0,.045,.07,.12,AL,M);Cy('zcar',Zm,x,.5,.0,.013,.05,'z',AL,{...M,int:1});
+ });
+ Cy('zcar',I0,0,0,0,0,0,'y',W_,{a:0});
+ /* arch + track */
+ add(ARCH,Zm,T(0,CY,0),W_,'arch',{sh:1});add(ACC,Zm,T(0,CY,.062),CYN,'arch');add(TRK,Zm,T(0,CY,0),AL,'arch',{met:.9});add(BELT,Zm,T(0,CY,0),[.12,.12,.14],'arch',{int:1});
+ for(let i=-6;i<=6;i++){const a=i*.24,x=.65*Math.sin(a),y=.65*Math.cos(a);[-.045,.045].forEach(z=>add(uc,Zm,X(T(x,CY+y,z+(z>0?.016:-.016)),RZ(-a),RX(1.5708),Sc(.012,.006,.012)),AL,'arch',{met:.9}))}
+ /* theta carriage + motor */
+ [-1,1].forEach(s=>Bx('thcar',Am,0,.6,s*.077,.14,.16,.03,W_,SH));Bx('thcar',Am,0,.515,0,.14,.035,.19,W_,SH);Bx('thcar',Am,0,.667,0,.14,.03,.19,W_,SH);
+ [-1,1].forEach(s=>[-.04,.04].forEach(x=>Cy('thcar',Am,x,.545,s*.1,.012,.012,'z',AL,M)));Cy('thcar',Am,0,.548,0,.016,.07,'z',AL,{...M,int:1});
+ Bx('motor',Am,.0,.62,.135,.045,.045,.05,BK);Cy('motor',Am,0,.62,.165,.018,.01,'z',AL,M);Bx('thcar',Am,0,.68,.1,.06,.03,.08,CYN);
+ /* R actuator */
+ Bx('ract',Am,0,.37,0,.095,.26,.095,W_,SH);[-1,1].forEach(s=>Bx('ract',Am,s*.052,.37,0,.01,.26,.024,AL,M));Cy('ract',Am,0,.37,0,.008,.26,'y',AL,{...M,int:1});Bx('ract',Am,0,.5,.056,.07,.03,.015,GY);
+ Bx('motor',Am,.077,.46,0,.044,.044,.044,BK);Cy('motor',Am,.077,.43,0,.012,.01,'y',AL,M);
+ Bx('ract',Bm,0,0,0,.12,.06,.12,W_,SH);Cy('ract',Bm,0,0,0,.016,.07,'y',AL,{...M,int:1});
+ /* dock */
+ const la=S.latch*.7;Bx('dock',Bm,0,-.045,0,.11,.03,.11,AL,{...M,sh:1});[[.04,.04],[-.04,-.04]].forEach(([x,z])=>Cy('dock',Bm,x,-.066,z,.005,.014,'y',AL,M));
+ Bx('dock',Bm,0,-.062,.03,.03,.01,.016,BK);Cy('dock',Bm,-.03,-.063,0,.006,.012,'y',AL,M);Bx('dock',Bm,-.03,-.0615,-.035,.012,.002,.012,CYN);Cy('dock',Bm,0,-.045,0,.004,.12,'x',GRN,{int:1});
+ add(ub,Bm,X(T(.062,-.045,0),RZ(-la),T(0,-.02,0),Sc(.008,.05,.024)),CYN,'dock',{met:.4});
+ /* optical module */
+ if(dO<.995||e>.02){const F=Mo;
+  Cy('optic',F,0,-.006,0,.032,.012,'y',AL,M);Bx('optic',F,0,-.048,0,.095,.07,.17,W_,SH);Bx('optic',F,0,-.025,0,.097,.004,.172,CYN);Bx('optic',F,0,-.083,0,.097,.012,.172,GY,M);
+  Cy('optic',F,0,-.09,-.055,.019,.004,'y',AL,M);Cy('optic',F,0,-.093,-.055,.014,.004,'y',GLS,{met:.9});Bx('optic',F,0,-.09,0,.034,.004,.052,GLS,{met:.9});[-.012,.012].forEach(z=>Cy('optic',F,0,-.092,z,.006,.003,'y',[.1,.2,.3],{met:.9}));
+  Cy('optic',F,0,-.09,.062,.014,.004,'y',AL,M);Cy('optic',F,0,-.093,.062,.01,.004,'y',[.35,.12,.4],{met:.9});
+  const act=S.scan?.6+.4*Math.sin(clock*8):.2;add(ub,F,X(T(.0485,-.05,-.055),Sc(.003,.01,.04)),[.1*act+.05,.8*act,.9*act],'optic',{mode:1});Bx('optic',F,0,-.04,0,.08,.03,.15,[.05,.3,.15],{int:1});
+  Cy('optic',F,0,-.02,-.088,.007,.02,'z',BK);}
+ /* mist module */
+ if(dM<.995||e>.02){const F=Mm;
+  Cy('mist',F,0,-.006,0,.032,.012,'y',AL,M);Bx('mist',F,0,-.045,0,.08,.066,.08,W_,SH);Bx('mist',F,0,-.095,0,.082,.034,.082,GY,{...M,sh:1});Bx('mist',F,0,-.065,0,.0825,.004,.0825,CYN);
+  Cy('mist',F,0,-.125,0,.017,.03,'y',AL,M);Cy('mist',F,0,-.141,0,.009,.004,'y',GRN);Cy('mist',F,0,-.04,-.05,.009,.02,'z',AL,M);Cy('mist',F,.025,-.02,-.045,.007,.02,'z',BK);Cy('mist',F,0,-.1,0,.02,.004,'y',[.8,.65,.2],{met:.8,int:1});}
+ /* cables, tubing, bag, chains */
+ const ex=EX.cable||I0,line=(pts,r,col,o)=>{for(let i=0;i<pts.length-1;i++)calls.push({me:uc,m:segM(pts[i],pts[i+1],r*2,r*2,.002),col,g:'cable',a:1,met:0,mode:0,...o})};
+ const wA=wp(X(ex,Am),[.05,.43,.07]),oc=dO<.995||e>.02?wp(X(EX.optic||I0,Mo),[0,-.02,-.1]):null;
+ if(oc){const m=[(oc[0]+wA[0])/2,Math.max(oc[1],wA[1])-.04,(oc[2]+wA[2])/2];line(bez(oc,m,wA,12),.004,BK)}
+ const wB=wp(X(ex,Zm),[-.7,.64,.0]);Bx('cable',Zm,-.69,.56,0,.03,.016,.016,AL,M);Bx('cable',Zm,-.7,.64,0,.028,.15,.075,[.82,.92,.96],{a:S.sec?.4:.8});Cy('cable',Zm,-.7,.725,0,.008,.014,'y',CYN);
+ if(dM<.995||e>.02){const mi=wp(X(EX.mist||I0,Mm),[0,-.04,-.062]),m1=[(mi[0]+wA[0])/2,Math.max(mi[1],wA[1])+.02,(mi[2]+wA[2])/2],a2=wp(X(ex,Am),[.05,.43,.075]),m2=[(a2[0]+wB[0])/2,Math.min(a2[1],wB[1])-.1,(a2[2]+wB[2])/2];
+  line(bez(mi,m1,wA,12),.0045,[.85,.93,.97],{a:.75,mode:0});line(bez(wA,m2,wB,16),.0045,[.85,.93,.97],{a:.75})}
+ const mp=wp(X(ex,Am),[0,.62,.135]),zp=wp(X(ex,Zm),[.62,.69,.0]);line(bez(mp,[mp[0]*.6,mp[1]+.1,mp[2]+.05],zp,12),.004,BK);
+ [-1,1].forEach(s=>{if(s<0){line([[-.69,.45,-1.07],[-.69,.45,zz-.1]].map(p=>wp(ex,p)),.005,BK);return}
+  const F=1,Pz=zz-.1,K=2.1,zb=(F+Pz-K)/2,r=.04,x=.7,yL=.44,yU=yL+2*r,z1=zb+r,pts=[];for(let z=F;z>z1;z-=.045)pts.push([x,yL,z]);for(let i=0;i<=8;i++){const a=-1.5708-i/8*3.1416;pts.push([x,yL+r+r*Math.sin(a+3.1416),z1+r*Math.cos(a)*1])}
+  /* arc: from lower run, around the loop, to upper run */pts.length=0;for(let z=F;z>z1;z-=.045)pts.push([x,yL,z]);for(let i=0;i<=8;i++){const a=i/8*3.1416;pts.push([x,yL+r-r*Math.cos(a),z1-r*Math.sin(a)])}for(let z=z1;z<Pz;z+=.045)pts.push([x,yU,z]);pts.push([x,yU,Pz]);
+  for(let i=0;i<pts.length-1;i++){const a=wp(ex,pts[i]),b=wp(ex,pts[i+1]);calls.push({me:ub,m:segM(a,b,.05,.036,-.004),col:[.07,.07,.08],g:'cable',a:1,met:.2,mode:0})}
+  Bx('cable',Zm,x,yU,-.115,.05,.04,.03,BK)});
+ /* monitor cart (MAP) */
+ if(S.cart>.01){const cx=2.4-1.15*(1-Math.pow(1-S.cart,3)),Cm=X(T(cx,0,.55),RY(.55));
+  Bx('env',Cm,0,.03,0,.5,.04,.5,GY,M);Cy('env',Cm,0,.5,0,.03,.9,'y',GY,M);Bx('env',Cm,0,.95,0,.4,.04,.3,W_);Bx('env',Cm,0,1.18,0,.56,.34,.035,GRN);
+  calls.push({me:quad,m:X(Cm,T(0,1.18,.0185),Sc(.52,.3,1)),col:[1,1,1],g:'env',a:1,mode:2});}
+ /* scan / mist / motion overlays */
+ const ov=(me,F,L,col,a)=>calls.push({me,m:X(F,L),col,g:'env',a,mode:1,ov:1,nd:1});
+ if(S.scan&&dO<.01){const Lg=yb-.06-.085;ov(pyr,Am,X(T(0,yb-.06-.085,0),Sc(.2,Lg,.2)),[.2,.8,.9],.09);ov(quad,Am,X(T(0,.004,0),RX(-1.5708),Sc(.1,.1,1)),[.2,.85,.95],.22);ov(ub,Am,X(T(0,.006,Math.sin(clock*3)*.045),Sc(.12,.002,.004)),[.5,1,1],.95)}
+ if(S.spray){ov(pyr,Mm,X(T(0,-.145,0),Sc(.06,yb-.06-.145,.06)),[.8,.92,1],.05)}
+ if(S.tab=='mo'){const c=[.1,.65,.75];ov(uc,I0,X(T(.78,.86,zz),RX(1.5708),Sc(.012,.5,.012)),c,.85);ov(uc,I0,X(T(.78,.86,zz+.25),RX(-1.5708),Sc(.04,.05,.04)),c,.85);ov(uc,I0,X(T(.78,.86,zz-.25),RX(1.5708),Sc(.04,.05,.04)),c,.85);
+  ov(ARC,Zm,T(0,CY,.09),c,.85);ov(uc,Am,X(T(.1,.18,0),Sc(.01,.28,.01)),c,.85)}
+}
+function camPos(){const c=cam,ce=Math.cos(c.el*D2R);return[c.t[0]+c.d*Math.sin(c.az*D2R)*ce,c.t[1]+c.d*Math.sin(c.el*D2R),c.t[2]+c.d*Math.cos(c.az*D2R)*ce]}
+
+/* ===== CAMERA ===== */
+const cam={az:38,el:24,d:3.9,t:[0,.55,.1]},goal={az:38,el:24,d:3.9,t:[0,.55,.1]};
+function view(a,e,d,t){goal.az=a+360*Math.round((cam.az-a)/360);goal.el=e;goal.d=d;if(t)goal.t=t.slice();S.follow=false}
+const PRE_={'Front Isometric':()=>view(38,24,3.9,[0,.55,.1]),'Rear Isometric':()=>view(218,24,3.9,[0,.55,.1]),'Front View':()=>view(0,6,4.2,[0,.6,0]),'Side View':()=>view(90,4,4.4,[0,.6,0]),'Overhead View':()=>view(25,58,3.6,[0,.5,0]),'Top View':()=>view(0,88,4.2,[0,.5,0]),'Toolhead Close-Up':()=>{view(35,12,.7,toolPos());S.follow=true},'C-Arch and Rail Assembly':()=>view(55,16,2.4,[0,.6,S.z]),'Underside Mechanical View':()=>view(40,-30,3.8,[0,.35,0]),'Reset':()=>{view(38,24,3.9,[0,.55,.1])}};
+function toolPos(){return wp(FR.O||I0,[0,-.05,0]).map((v,i)=>v)}
+const pb=$('#presets');Object.keys(PRE_).forEach(k=>{const b=document.createElement('button');b.textContent=k;b.onclick=()=>PRE_[k]();pb.appendChild(b)});
+
+/* ===== INPUT ===== */
+const ptr=new Map();let dn=null;
+cv.addEventListener('contextmenu',e=>e.preventDefault());
+cv.addEventListener('pointerdown',e=>{cv.setPointerCapture(e.pointerId);ptr.set(e.pointerId,{x:e.clientX,y:e.clientY});dn={x:e.clientX,y:e.clientY,mv:0,b:e.button}});
+cv.addEventListener('pointermove',e=>{const p=ptr.get(e.pointerId);if(!p)return;const dx=e.clientX-p.x,dy=e.clientY-p.y;if(dn)dn.mv+=Math.abs(dx)+Math.abs(dy);
+ if(ptr.size==1){if(e.buttons&2||e.shiftKey||dn.b==1)pan(dx,dy);else{goal.az-=dx*.4;goal.el=clamp(goal.el+dy*.4,-80,89)}p.x=e.clientX;p.y=e.clientY}
+ else if(ptr.size==2){const o=[...ptr.entries()].find(([id])=>id!=e.pointerId)[1],d0=Math.hypot(p.x-o.x,p.y-o.y);p.x=e.clientX;p.y=e.clientY;const d1=Math.hypot(p.x-o.x,p.y-o.y);if(d1>1)goal.d=clamp(goal.d*d0/d1,.4,9);pan(dx/2,dy/2)}});
+function up(e){const was=ptr.has(e.pointerId);ptr.delete(e.pointerId);if(was&&dn&&dn.mv<6&&e.type=='pointerup'&&dn.b==0)pick(e.clientX,e.clientY);if(!ptr.size)dn=null}
+cv.addEventListener('pointerup',up);cv.addEventListener('pointercancel',up);
+cv.addEventListener('wheel',e=>{e.preventDefault();goal.d=clamp(goal.d*Math.exp(e.deltaY*.0012),.4,9)},{passive:false});
+function pan(dx,dy){const r=[Math.cos(cam.az*D2R),0,-Math.sin(cam.az*D2R)],k=goal.d*.0016;goal.t[0]+=-dx*k*r[0];goal.t[2]+=-dx*k*r[2];goal.t[1]+=dy*k;S.follow=false}
+
+/* ===== RENDER ===== */
+let VP,eye,dpr=1;
+function resize(){dpr=Math.min(window.devicePixelRatio||1,2);const w=Math.floor(innerWidth*dpr),h=Math.floor(innerHeight*dpr);if(cv.width!=w||cv.height!=h){cv.width=w;cv.height=h;const l=$('#lab');l.width=w;l.height=h}}
+addEventListener('resize',resize);
+function setCamera(){eye=camPos();VP=mul(persp(.7,cv.width/cv.height,.05,40),look(eye,cam.t))}
+function drawCall(c,idMode){gl.uniformMatrix4fv(U.uM,false,c.m);gl.uniformMatrix3fv(U.uN,false,nm(c.m));
+ const id=GR.indexOf(c.g)+1;gl.uniform3fv(U.uC,idMode?[id/255,0,0]:c.col);gl.uniform1f(U.uMode,idMode?4:c.mode);gl.uniform1f(U.uMet,c.met);gl.uniform1f(U.uA,c.al!=null?c.al:c.a);gl.uniform1f(U.uHi,c.hi||0);
+ gl.bindBuffer(gl.ARRAY_BUFFER,c.me.vb);gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER,c.me.ib);[['p',3,0],['n',3,12],['t',2,24]].forEach(([n,s,o])=>{const l=gl.getAttribLocation(P1,n);gl.enableVertexAttribArray(l);gl.vertexAttribPointer(l,s,gl.FLOAT,false,32,o)});gl.drawElements(gl.TRIANGLES,c.me.n,gl.UNSIGNED_SHORT,0)}
+function render(){
+ resize();setCamera();gl.viewport(0,0,cv.width,cv.height);gl.clearColor(0,0,0,0);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);gl.enable(gl.DEPTH_TEST);gl.disable(gl.CULL_FACE);gl.enable(gl.BLEND);gl.blendFunc(gl.SRC_ALPHA,gl.ONE_MINUS_SRC_ALPHA);
+ gl.useProgram(P1);gl.uniformMatrix4fv(U.uVP,false,VP);gl.uniform3fv(U.uEye,eye);
+ const sel=S.sel,tr=[];gl.depthMask(true);
+ calls.forEach(c=>{const dim=sel&&!c.ov&&c.g!==sel;c.hi=sel&&c.g===sel?1:0;if(dim){c.al=.1;c.nd=1}else c.al=null;const a=c.al!=null?c.al:c.a;if(a<.999||c.nd||c.mode==1||c.mode==3)tr.push(c);else drawCall(c)});
+ gl.activeTexture(gl.TEXTURE0);
+ tr.sort((a,b)=>(a.mode==3?-1:0)-(b.mode==3?-1:0));gl.depthMask(false);tr.forEach(c=>drawCall(c));gl.depthMask(true);
+ if(par.length){const d=new Float32Array(par.length*4);par.forEach((p,i)=>{d.set([p.x,p.y,p.z,Math.min(1,(1-p.age/p.life)*2)],i*4)});gl.useProgram(P2);gl.uniformMatrix4fv(U2.uVP,false,VP);gl.uniform1f(U2.uS,cv.height*.006);gl.bindBuffer(gl.ARRAY_BUFFER,pbuf);gl.bufferData(gl.ARRAY_BUFFER,d,gl.DYNAMIC_DRAW);const l=gl.getAttribLocation(P2,'q');gl.enableVertexAttribArray(l);gl.vertexAttribPointer(l,4,gl.FLOAT,false,16,0);gl.depthMask(false);gl.drawArrays(gl.POINTS,0,par.length);gl.depthMask(true)}
+}
+function pick(x,y){render();gl.useProgram(P1);gl.disable(gl.BLEND);gl.clearColor(0,0,0,1);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);gl.depthMask(true);
+ calls.forEach(c=>{if(c.g!='env'&&c.mode==0&&c.a>.5&&c.g!=undefined)drawCall(c,true)});const px=new Uint8Array(4);gl.readPixels(Math.floor(x*dpr),cv.height-Math.floor(y*dpr)-1,1,1,gl.RGBA,gl.UNSIGNED_BYTE,px);gl.enable(gl.BLEND);
+ const g=GR[px[0]-1];select(g||null,!!g);render()}
+function select(g,focus){S.sel=g;if(g&&focus){const[f,p]=ANCH[g];S.follow=false;view(cam.az,cam.el,1.5,wp(X(FR.EX[g]||I0,FR[f]),p))}info();if(g&&S.tab!='ma'&&S.tab!='ex')side.classList.remove('min')}
+
+/* ===== MAP DISPLAY (software-rendered 3D height-field) ===== */
+const mc=$('#map'),mx=mc.getContext('2d');
+function mapDraw(t){const W=512,H=320,p=Math.min(1,S.mapP);mx.fillStyle='#0d1b2a';mx.fillRect(0,0,W,H);mx.fillStyle='#9fc3d9';mx.font='bold 13px Segoe UI,sans-serif';mx.fillText('WOUND 3D SURFACE RECONSTRUCTION',14,22);mx.font='10px Segoe UI,sans-serif';mx.fillStyle='#e0b25a';mx.fillText('Illustrative demonstration values - not validated clinical results',14,37);
+ const N=36,Mm=26,ph=t*.3,cx=185,cy=175,sc=100,Rf=a=>.62+.08*Math.sin(3*a+1)+.05*Math.sin(5*a);
+ const hf=(x,y)=>{const k=Math.hypot(x,y/.75)/Rf(Math.atan2(y/.75,x));return k<1?-.4*(1-k*k):.06*Math.exp(-(k-1)*6)+.012*Math.sin(6*x+4*y)},pr=(x,y,h)=>{const a=x*Math.cos(ph)-y*Math.sin(ph),b=x*Math.sin(ph)+y*Math.cos(ph);return[cx+a*sc,cy+b*sc*.45-h*sc*.9,b]};
+ const col=h=>{const u=clamp((h+.4)/.5,0,1),st=[[0,[30,70,200]],[.35,[40,190,200]],[.6,[90,200,90]],[1,[240,200,60]]];for(let i=1;i<4;i++)if(u<=st[i][0]){const f=(u-st[i-1][0])/(st[i][0]-st[i-1][0]),a=st[i-1][1],b=st[i][1];return`rgb(${a.map((v,j)=>Math.round(v+(b[j]-v)*f))})`}return'#f0c83c'};
+ const q=[];for(let i=0;i<N;i++){if(i/N>p)break;for(let j=0;j<Mm;j++){const v=[[i,j],[i+1,j],[i+1,j+1],[i,j+1]].map(([a,b])=>{const x=-1.1+2.2*a/N,y=-.85+1.7*b/Mm,h=hf(x,y);return pr(x,y,h).concat(h)});q.push({v,d:(v[0][2]+v[2][2])/2,h:(v[0][3]+v[2][3])/2})}}
+ q.sort((a,b)=>a.d-b.d);q.forEach(o=>{mx.beginPath();o.v.forEach((v,i)=>i?mx.lineTo(v[0],v[1]):mx.moveTo(v[0],v[1]));mx.closePath();mx.fillStyle=col(o.h);mx.fill();mx.strokeStyle='rgba(0,0,0,.18)';mx.lineWidth=.5;mx.stroke()});
+ if(p>.6){mx.beginPath();for(let i=0;i<=60;i++){const a=i/60*6.2832,r=Rf(a),v=pr(r*Math.cos(a),r*Math.sin(a)*.75,0);i?mx.lineTo(v[0],v[1]):mx.moveTo(v[0],v[1])}mx.strokeStyle='#ff4d4d';mx.lineWidth=2;mx.stroke()}
+ mx.font='11px Segoe UI,sans-serif';mx.fillStyle='#cfe3f1';const L=p<.98?['Reconstructing... '+Math.round(p*100)+'%']:['Area  16.2 cm² (demo)','Perimeter  17.8 cm (demo)','Max depth  3.1 mm (demo)','Volume est.  2.4 mL (demo)','Session  documented (demo)'];L.forEach((s,i)=>mx.fillText(s,350,70+i*20));
+ mx.fillStyle='#7fa3bb';mx.fillText('Longitudinal comparison (concept)',350,200);mx.strokeStyle='#4aa3c0';mx.beginPath();[[350,250],[385,240],[420,246],[455,232],[490,238]].forEach(([a,b],i)=>i?mx.lineTo(a,b):mx.moveTo(a,b));mx.stroke();mx.strokeStyle='#2b4a66';mx.strokeRect(350,210,150,52);
+ const g=mx.createLinearGradient(0,0,0,100);g.addColorStop(0,'#f0c83c');g.addColorStop(.4,'#5ac85a');g.addColorStop(1,'#1e46c8');mx.fillStyle=g;mx.fillRect(20,230,10,70);mx.fillStyle='#9fc3d9';mx.fillText('depth',34,242)}
+
+/* ===== UI ===== */
+const side=$('#side'),TABS=[['ov','Overview'],['ma','Mechanical Architecture'],['mo','Motion System'],['th','Toolheads'],['wf','Clinical Workflow'],['ex','Exploded View']];
+const nav=$('#nav');TABS.forEach(([k,n])=>{const b=document.createElement('button');b.textContent=n;b.dataset.t=k;b.onclick=()=>tab(k);nav.appendChild(b)});
+const MODES={scan:['OPTICAL SCANNING','Non-contact acquisition of wound surface information. The optical module (RGB and depth) is docked and sweeps over the wound area. No saline module is fitted and no fluid line is connected.'],map:['3D WOUND MAPPING','Visual emphasis moves to the clinical display: reconstructed 3D wound surface, colour-coded depth, wound boundary and illustrative measurements. No mist is applied in this stage.'],care:['NON-CONTACT SALINE MIST APPLICATION','The optical module is detached and the separate saline mist applicator is docked, with its fluid line connected. A subtle mist is directed at the treatment area under clinician supervision.']};
+const NOTE='<div class="warn">Conceptual visualiser of a proposed design. Not clinically validated. Values shown are illustrative. Clinician-supervised operation only. Final dimensions and parameters: design parameter under development.</div>';
+function tab(k){S.tab=k;S.expT=k=='ex'?1:0;S.demo=false;if(k=='ov'){setMode('free');S.sec=false;PRE_['Front Isometric']()}if(k=='wf'&&S.mode=='free')setMode('scan');if(k=='ex'){view(35,22,5.6,[0,.9,0]);S.sel=null}if(k=='ma'||k=='mo'||k=='th')S.sel=null;
+ document.querySelectorAll('#nav button').forEach(b=>b.classList.toggle('on',b.dataset.t==k));side.classList.remove('min');draw()}
+function draw(){const k=S.tab;let h='';
+ if(k=='ov')h=`<h2>Cura-Sight V1</h2><p>Proposed integrated platform for non-contact 3D wound assessment and clinician-supervised care. <b>See. Measure. Care.</b></p><p>Drag to rotate, scroll to zoom, right-drag to pan. Click any part of the machine to inspect it.</p>
+ <details open><summary>Mechanical architecture</summary><p>Retrofittable bed-mounted Z–θ–R C-arch system.</p></details><details><summary>Imaging system</summary><p>RGB and depth-based optical sensing for 3D wound surface acquisition and visualisation. Optional thermal sensing for surface-temperature mapping.</p></details><details><summary>Treatment system</summary><p>Separate interchangeable ultrasonic saline mist applicator.</p></details><details><summary>Modular architecture</summary><p>Quick-change docking system lets optical and treatment modules share one positioning carriage.</p></details><details><summary>Proposed workflow</summary><p>Scan → Map → Care. Capabilities are proposed, not clinically validated outcomes.</p></details>
+ <div class="row"><button data-a="mode" data-v="scan">Start workflow</button></div>`;
+ if(k=='ma')h=`<h2>Mechanical architecture</h2><p>Select a subsystem. It is highlighted in 3D and the camera focuses on it.</p><div class="row">${GR.map(g=>`<button data-a="sel" data-v="${g}">${C[g][0]}</button>`).join('')}</div><h3>Internal view</h3><div class="row"><button data-a="sec" class="${S.sec?'on':''}">Sectional (x-ray) view</button></div><p style="font-size:12px">Shells turn translucent to show lead screws, drive belt, ball nut, locking cam, sensor board and transducer. Representations are simplified.</p>`;
+ if(k=='mo')h=`<h2>Motion system</h2><p>Three distinct movements. Cyan indicators show each axis.</p>${[['Z','z','Z · along the bed (whole arch)',0,100],['θ','th','θ · around the C-arch',-80,80],['R','r','R · toward/away from surface',0,100]].map(([a,id,t,mn,mx_])=>`<h3>${t}</h3><div class="sl"><b>${a}</b><input type="range" min="${mn}" max="${mx_}" step=".5" id="sl_${id}" data-s="${id}"><span id="rd_${id}"></span></div>`).join('')}<div class="row"><button data-a="home">Reset to home</button><button data-a="demo" class="${S.demo?'on':''}">Coordinated demo</button></div><p style="font-size:12px">Readouts are slider positions of the demonstration, not positioning accuracy.</p>`;
+ if(k=='th')h=`<h2>Interchangeable toolheads</h2><p>Two separate modules share one docking interface. They never appear combined.</p><div class="row"><button data-a="want" data-v="optic">Fit optical module</button><button data-a="want" data-v="mist">Fit saline mist module</button></div><p>The attached module detaches first, then the other one docks: latch opens, dowels locate, connectors mate.</p><div class="row"><button data-a="sel" data-v="optic">Inspect optical</button><button data-a="sel" data-v="mist">Inspect mist</button><button data-a="sel" data-v="dock">Inspect dock</button></div><p style="font-size:12px">Optical: RGB camera, depth sensor, optional thermal sensor (surface temperature mapping only, not an infection diagnostic).</p>`;
+ if(k=='wf')h=`<h2>Clinical workflow</h2><div class="row"><button data-a="prev">Back</button><button data-a="next">Next</button></div><div id="wfd"></div>`;
+ if(k=='ex')h=`<h2>Exploded view</h2><p>Assemblies separate while keeping orientation. Rotate, zoom and click parts.</p><div class="sl"><b>Gap</b><input type="range" min="0" max="100" value="${Math.round(S.expT*100)}" data-s="ex"><span></span></div><div class="row"><button data-a="expl">Assemble</button><button data-a="lab" class="${S.labels?'on':''}">Labels</button><button data-a="sec" class="${S.sec?'on':''}">X-ray</button></div>`;
+ side.innerHTML=h+'<div id="info"></div>'+NOTE;if(k=='wf')wfd();syncSl();info()}
+function wfd(){const d=$('#wfd');if(!d)return;const m=MODES[S.mode]||MODES.scan;d.innerHTML=`<h3>${m[0]}</h3><p>${m[1]}</p>`}
+function syncSl(){[['z',(S.z+.6)/1.2*100],['th',S.th/D2R],['r',S.r/RMAX*100]].forEach(([id,v])=>{const s=$('#sl_'+id);if(s&&document.activeElement!==s)s.value=TG[id]!==undefined?(id=='z'?(TG.z+.6)/1.2*100:id=='th'?TG.th/D2R:TG.r/RMAX*100):v;const r=$('#rd_'+id);if(r)r.textContent=id=='th'?(S.th/D2R).toFixed(0)+'°':(id=='z'?(S.z+.6)/1.2*100:S.r/RMAX*100).toFixed(0)+'%'})}
+function info(){const d=$('#info');if(!d)return;const g=S.sel;d.innerHTML=g?`<h3>Selected component</h3><h2>${C[g][0]}</h2><p><b>Purpose.</b> ${C[g][1]}</p><p><b>Position.</b> ${C[g][2]}</p><p><b>Operating principle.</b> ${C[g][3]}</p><p><b>Relationship.</b> ${C[g][4]}</p><p><b>Dimensions, speeds, accuracy:</b> Design parameter under development.</p><div class="row"><button data-a="sel" data-v="">Clear selection</button></div>`:'<p style="font-size:12px;color:#51657d">Click a component in the 3D view to see its function.</p>'}
+side.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const a=b.dataset.a,v=b.dataset.v;
+ if(a=='sel')select(v||null,!!v);if(a=='sec'){S.sec=!S.sec;draw()}if(a=='home'){Object.assign(TG,HOME);S.demo=false;draw()}if(a=='demo'){S.demo=!S.demo;draw()}if(a=='want'){S.want=v}
+ if(a=='mode')setMode(v);if(a=='next')step(1);if(a=='prev')step(-1);if(a=='expl'){S.expT=S.expT>.5?0:1;b.textContent=S.expT?'Assemble':'Explode'}if(a=='lab'){S.labels=!S.labels;b.classList.toggle('on')}});
+side.addEventListener('input',e=>{const id=e.target.dataset.s;if(!id)return;const v=+e.target.value;S.demo=false;if(id=='z')TG.z=-.6+v/100*1.2;if(id=='th')TG.th=v*D2R;if(id=='r')TG.r=v/100*RMAX;if(id=='ex')S.expT=v/100});
+$('#tg').onclick=()=>side.classList.toggle('min');
+function step(d){const o=['scan','map','care'],i=Math.max(0,Math.min(2,o.indexOf(S.mode)+d));setMode(o[i])}
+function setMode(m){S.mode=m;S.expT=0;S.demo=false;S.mapP=0;if(m=='free'){S.want='optic';Object.assign(TG,HOME);return}
+ if(m=='care'){S.want='mist';TG.z=HOME.z;TG.th=0;TG.r=.115}else{S.want='optic';TG.z=HOME.z;TG.th=0;TG.r=.02}
+ if(m=='map')view(30,12,3.2,[.45,.7,.35]);else view(m=='scan'?36:34,20,2.6,[0,.7,.45]);wfd();document.querySelectorAll('#flow button').forEach(b=>b.classList.toggle('on',b.dataset.m==m))}
+document.querySelectorAll('#flow button').forEach(b=>b.onclick=()=>{if(S.tab!='wf')tab('wf');setMode(b.dataset.m);wfd()});
+$('#go').onclick=()=>{const s=$('#splash');s.style.opacity=0;setTimeout(()=>s.remove(),650)};
+
+/* ===== LABELS ===== */
+const lc=$('#lab'),lx=lc.getContext('2d');
+function proj(p){const x=VP[0]*p[0]+VP[4]*p[1]+VP[8]*p[2]+VP[12],y=VP[1]*p[0]+VP[5]*p[1]+VP[9]*p[2]+VP[13],w=VP[3]*p[0]+VP[7]*p[1]+VP[11]*p[2]+VP[15];return w>0?[(x/w*.5+.5)*lc.width,(1-(y/w*.5+.5))*lc.height]:null}
+function labels(){lx.clearRect(0,0,lc.width,lc.height);const f=dpr;lx.font=`${12*f}px Segoe UI,sans-serif`;lx.lineWidth=f;
+ const one=(g,i,txt)=>{const[a,p]=ANCH[g],w=wp(X(FR.EX[g]||I0,FR[a]),p),s=proj(w);if(!s)return;const side_=s[0]<lc.width/2?-1:1,ex=s[0]+side_*(50+(i%3)*22)*f,ey=s[1]+((i%3)-1)*16*f;lx.strokeStyle='#1d3b66';lx.beginPath();lx.moveTo(s[0],s[1]);lx.lineTo(ex,ey);lx.stroke();lx.fillStyle='#14a3b3';lx.beginPath();lx.arc(s[0],s[1],3*f,0,6.3);lx.fill();lx.fillStyle='#14233a';lx.textAlign=side_<0?'right':'left';lx.fillText(txt,ex+side_*4*f,ey+4*f)};
+ if(S.exp>.25&&S.labels)GR.forEach((g,i)=>one(g,i,C[g][0]));else if(S.sel)one(S.sel,1,C[S.sel][0]);
+ if(S.tab=='mo'){const zz=S.z+S.zo,t=[['Z',[.78,.95,zz]],['θ',wp(FR.Z,[0,CY+.78,0])],['R',wp(FR.A,[.1,.12,0])]];t.forEach(([n,p])=>{const s=proj(p);if(s){lx.fillStyle='#0f7f8c';lx.font=`bold ${15*f}px Segoe UI`;lx.textAlign='center';lx.fillText(n,s[0],s[1])}})}}
+
+/* ===== LOOP ===== */
+let last=performance.now();const ease=(a,b,k)=>a+(b-a)*k;
+function frame(now){const dt=Math.min(.05,(now-last)/1000);last=now;clock+=dt;
+ const k=1-Math.exp(-dt*3.2);
+ if(S.demo){TG.z=.1+.4*Math.sin(clock*.5);TG.th=Math.sin(clock*.7)*55*D2R;TG.r=(.5+.5*Math.sin(clock*1.1))*RMAX*.8}
+ S.z=ease(S.z,TG.z,k);S.th=ease(S.th,TG.th,k);S.r=ease(S.r,TG.r,k);S.exp=ease(S.exp,S.expT,1-Math.exp(-dt*3));
+ /* module exchange: old module leaves completely before the new one docks */
+ const rate=dt*1.1,wo=S.want=='optic';
+ if(wo){S.dM=Math.min(1,S.dM+rate);if(S.dM>.999)S.dO=Math.max(0,S.dO-rate)}else{S.dO=Math.min(1,S.dO+rate);if(S.dO>.999)S.dM=Math.max(0,S.dM-rate)}
+ const swap=(S.dO>.001&&S.dO<.999)||(S.dM>.001&&S.dM<.999);S.latch=ease(S.latch,swap?1:0,1-Math.exp(-dt*8));
+ const settled=!swap&&Math.abs(S.r-TG.r)<.004&&Math.abs(S.z-TG.z)<.01;
+ S.scan=S.mode=='scan'&&S.dO<.001&&S.dM>.999&&settled;S.zo=ease(S.zo,S.scan?.045*Math.sin(clock*1.3):0,.2);
+ S.spray=S.mode=='care'&&S.dM<.001&&S.dO>.999&&Math.abs(S.r-TG.r)<.004;
+ S.cart=ease(S.cart,S.mode=='map'?1:0,1-Math.exp(-dt*2.2));if(S.mode=='map'&&S.dO<.001)S.mapP+=dt*.35;
+ $('#mapbox').style.display=S.mode=='map'&&S.cart>.5?'block':'none';
+ scene();
+ if(S.cart>.01&&S.mode=='map'){mapDraw(clock);gl.bindTexture(gl.TEXTURE_2D,tex);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,mc)}
+ /* mist particles */
+ if(S.spray){const m=X(FR.EX.mist||I0,FR.M),n=wp(m,[0,-.145,0]),d=wd(m,[0,-1,0]);for(let i=0;i<Math.round(dt*160);i++){const s=.2+Math.random()*.1,j=()=>(Math.random()-.5)*.1;par.push({x:n[0],y:n[1],z:n[2],vx:(d[0]+j())*s,vy:(d[1]+j())*s,vz:(d[2]+j())*s,age:0,life:.35+Math.random()*.2})}}
+ par=par.filter(p=>{p.age+=dt;p.x+=p.vx*dt;p.y+=p.vy*dt;p.z+=p.vz*dt;p.vy-=.05*dt;return p.age<p.life&&p.y>CY+.002&&S.spray||p.age<p.life&&p.y>CY+.002&&par.length<400});
+ if(!S.spray&&!par.length){}
+ if(S.follow)goal.t=toolPos();
+ const kc=1-Math.exp(-dt*7);cam.az=ease(cam.az,goal.az,kc);cam.el=ease(cam.el,goal.el,kc);cam.d=ease(cam.d,goal.d,kc);for(let i=0;i<3;i++)cam.t[i]=ease(cam.t[i],goal.t[i],kc);
+ render();labels();
+ syncSl();
+ const st=`Optical module: ${S.dO<.01?'attached':S.dO>.99?'detached':'exchanging'} · Mist applicator: ${S.dM<.01?'attached':S.dM>.99?'detached':'exchanging'} · Fluid line: ${S.dM<.99?'connected':'disconnected'}`;if($('#stat').textContent!=st)$('#stat').textContent=st;
+ const ml=S.mode=='free'?'Choose a stage: SCAN → MAP → CARE':MODES[S.mode][0];if($('#mlab').textContent!=ml)$('#mlab').textContent=ml;
+ requestAnimationFrame(frame)}
+resize();tab('ov');document.querySelectorAll('#flow button').forEach(b=>b.classList.remove('on'));requestAnimationFrame(frame);
+}
+})();
+</script></body></html>
