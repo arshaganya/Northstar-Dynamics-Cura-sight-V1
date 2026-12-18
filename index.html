@@ -1,6 +1,6 @@
 <!DOCTYPE html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Northstar Dynamics | Cura-Sight V1</title>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Northstar Dynamics | Cura-Sight V1</title><meta name="claude:search" content="Interactive 3D visualiser of Cura-Sight V1, a concept bed-mounted C-arch robot for non-contact wound scanning, 3D mapping and saline mist care. Rotate the machine, inspect parts, explode the assembly and step through Scan, Map and Care. A hospital-bed medical device concept demo.">
 <style>
 :root{--ink:#14233a;--navy:#1d3b66;--cy:#14a3b3;--ln:#cdd7e2;--pan:rgba(255,255,255,.9)}
 *{box-sizing:border-box}html,body{margin:0;height:100%;overflow:hidden;font:13px/1.45 "Segoe UI",system-ui,sans-serif;color:var(--ink);background:radial-gradient(120% 90% at 50% 25%,#f7f9fb,#d3dce5)}
@@ -26,15 +26,36 @@ details{border-top:1px solid var(--ln);padding:6px 0}summary{cursor:pointer;font
 #splash button{font:inherit;background:var(--navy);color:#fff;border:0;border-radius:6px;padding:10px 26px;cursor:pointer}#err{position:fixed;inset:60px 20px auto;z-index:30;background:#fde8e8;color:#7a1d1d;padding:12px;border-radius:8px;display:none}
 @media(max-width:900px){#side{top:auto;bottom:96px;left:10px;right:10px;width:auto;height:34vh}#flow{right:10px;bottom:130px}#tg{display:block;top:auto;bottom:64px;right:10px}.brand span{display:none}#side.min{display:none}}
 @media(prefers-reduced-motion:reduce){#splash{transition:none}}
+</style><style>
+:root{--glass:rgba(255,255,255,.78);--sh:0 8px 30px rgba(20,35,58,.12);--grad:linear-gradient(135deg,#1d3b66,#14a3b3)}
+body{background:radial-gradient(120% 90% at 50% 18%,#fbfcfd,#cfd9e4 68%,#b8c5d3)}
+header{height:calc(60px + env(safe-area-inset-top,0px));padding-top:env(safe-area-inset-top,0px);background:var(--glass);box-shadow:var(--sh);backdrop-filter:blur(14px) saturate(1.4)}
+nav button{border-radius:999px;font-weight:600;color:#3b5068;transition:background .2s,color .2s}nav button.on{background:var(--grad);box-shadow:0 4px 12px rgba(20,163,179,.35)}
+#side{top:calc(70px + env(safe-area-inset-top,0px));background:var(--glass);border-radius:16px;box-shadow:var(--sh);backdrop-filter:blur(14px) saturate(1.4);scrollbar-width:thin}
+h2{font-size:17px}h3{text-transform:uppercase;letter-spacing:.08em;font-size:10.5px}
+.pnl button{border-radius:999px;transition:background .2s}.pnl button.on{background:var(--grad);border-color:transparent}
+details{border:1px solid var(--ln);border-radius:10px;padding:8px 10px;margin:6px 0;background:rgba(255,255,255,.6)}
+.warn{border-radius:10px;border:1px solid #efe2b0}
+.bar{bottom:calc(8px + env(safe-area-inset-bottom,0px));flex-wrap:nowrap;overflow-x:auto;justify-content:safe center;padding:2px 4px;scrollbar-width:none}.bar button{border-radius:999px;font-size:12px;backdrop-filter:blur(10px);box-shadow:0 2px 8px rgba(20,35,58,.08)}
+#flow{bottom:calc(58px + env(safe-area-inset-bottom,0px))}#flow button{border-radius:999px;display:flex;align-items:center;gap:8px;box-shadow:var(--sh)}
+#flow button::before{content:attr(data-n);width:20px;height:20px;border-radius:50%;background:var(--cy);color:#fff;font-size:11px;display:grid;place-items:center;letter-spacing:0}
+#flow button.on{background:var(--grad);border-color:transparent}#flow button.on::before{background:#fff;color:var(--navy)}
+#hint{position:fixed;left:50%;top:calc(72px + env(safe-area-inset-top,0px));transform:translateX(-50%);z-index:3;background:var(--glass);border:1px solid var(--ln);border-radius:999px;padding:5px 14px;font-size:11.5px;color:#3b5068;pointer-events:none;white-space:nowrap;animation:hint .8s 14s forwards}@keyframes hint{to{opacity:0}}
+#splash{background:radial-gradient(100% 80% at 50% 25%,#fff,#c6d3e0);padding:24px}#splash svg{animation:fl 4s ease-in-out infinite}@keyframes fl{50%{transform:translateY(-6px)}}
+#splash h1{font-size:clamp(26px,7vw,46px);background:var(--grad);-webkit-background-clip:text;background-clip:text;color:transparent}
+.chips{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;margin-bottom:18px}.chips span{background:#fff;border:1px solid var(--ln);border-radius:999px;padding:4px 12px;font-size:12px;color:#3b5068}
+#splash button{border-radius:999px;padding:12px 34px;font-weight:600;background:var(--grad);box-shadow:0 8px 22px rgba(20,163,179,.4)}
+@media(max-width:900px){#hint{display:none}#side{border-radius:16px 16px 0 0}}
+@media(prefers-reduced-motion:reduce){#splash svg{animation:none}}
 </style></head><body>
 <canvas id="gl" aria-label="Interactive 3D model of Cura-Sight V1"></canvas><canvas id="lab"></canvas>
 <header><div class="brand"><svg width="30" height="30" viewBox="-50 -50 100 100"><path d="M0-48 7-7 48 0 7 7 0 48-7 7-48 0-7-7Z" fill="#1d3b66"/><path d="M0-48 7-7 0 0Z M48 0 7 7 0 0Z M0 48-7 7 0 0Z M-48 0-7-7 0 0Z" fill="#b9c6d4"/><path d="M-30-30-5-5M30-30 5-5M30 30 5 5M-30 30-5 5" stroke="#1d3b66" stroke-width="7"/></svg><div><b>NORTHSTAR DYNAMICS</b><span>Cura-Sight V1 · 3D Wound Assessment &amp; Non-Contact Care Platform</span></div></div><nav id="nav" aria-label="Sections"></nav></header>
 <aside id="side" class="pnl"></aside><button id="tg" class="pnl" style="background:var(--pan);border:1px solid var(--ln);border-radius:6px;padding:6px 10px">Panel</button>
 <div id="mapbox"><canvas id="map" width="512" height="320"></canvas></div>
-<div id="flow"><div id="stat"></div><div class="st"><button data-m="scan">SCAN</button><i>→</i><button data-m="map">MAP</button><i>→</i><button data-m="care">CARE</button></div><div id="mlab" style="font-size:11px;color:#34485f"></div></div>
+<div id="flow"><div id="stat"></div><div class="st"><button data-m="scan" data-n="1">SCAN</button><i>→</i><button data-m="map" data-n="2">MAP</button><i>→</i><button data-m="care" data-n="3">CARE</button></div><div id="mlab" style="font-size:11px;color:#34485f"></div></div>
 <div class="bar" id="presets"></div>
-<div id="splash"><svg width="84" height="84" viewBox="-50 -50 100 100"><path d="M0-48 7-7 48 0 7 7 0 48-7 7-48 0-7-7Z" fill="#1d3b66"/><path d="M0-48 7-7 0 0Z M48 0 7 7 0 0Z M0 48-7 7 0 0Z M-48 0-7-7 0 0Z" fill="#b9c6d4"/></svg><small>NORTHSTAR DYNAMICS</small><h1>CURA-SIGHT V1</h1><div class="tag">See. Measure. Care.</div><button id="go">Open the visualiser</button><p style="font-size:11px;color:#51657d;max-width:420px">Conceptual product visualiser of a proposed design. Not clinically validated. Clinician-supervised operation only.</p></div>
-<div id="err"></div>
+<div id="splash"><svg width="84" height="84" viewBox="-50 -50 100 100"><path d="M0-48 7-7 48 0 7 7 0 48-7 7-48 0-7-7Z" fill="#1d3b66"/><path d="M0-48 7-7 0 0Z M48 0 7 7 0 0Z M0 48-7 7 0 0Z M-48 0-7-7 0 0Z" fill="#b9c6d4"/></svg><small>NORTHSTAR DYNAMICS</small><h1>CURA-SIGHT V1</h1><div class="tag">See. Measure. Care.</div><div class="chips"><span>3D optical scan</span><span>Wound mapping</span><span>Non-contact care</span></div><button id="go">Open the visualiser</button><p style="font-size:11px;color:#51657d;max-width:420px">Conceptual product visualiser of a proposed design. Not clinically validated. Clinician-supervised operation only.</p></div>
+<div id="hint">Drag to rotate · Scroll to zoom · Right-drag to pan · Click a part to inspect</div><div id="err"></div>
 <script>
 'use strict';
 (function(){
@@ -101,6 +122,27 @@ const ARCH=mSweep(.55,.65,.12,-1.5708,1.5708,56),ACC=mSweep(.585,.615,.004,-1.45
 const tex=gl.createTexture();gl.bindTexture(gl.TEXTURE_2D,tex);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MAG_FILTER,gl.LINEAR);
 const pbuf=gl.createBuffer();
 
+const LM={};
+function mLimb(k){const N=20,V=[],Ix=[];for(let i=0;i<=N;i++){const a=i/N*6.2832,c=Math.cos(a),s=Math.sin(a),n=nrm([c,.5*(k-1),s]);V.push(.5*c,.5,.5*s,...n,i/N,1,.5*k*c,-.5,.5*k*s,...n,i/N,0)}for(let i=0;i<N;i++){const b=i*2;Ix.push(b,b+1,b+2,b+1,b+3,b+2)}return mk(V,Ix)}
+/*LOFT*/
+const ST=[[-.70,.572,.042,.040],[-.64,.58,.10,.05],[-.57,.585,.20,.085],[-.50,.595,.205,.10],[-.38,.598,.185,.105],[-.28,.59,.165,.095],[-.18,.58,.145,.085],[-.08,.575,.16,.08],[0,.57,.165,.075],[.04,.57,.12,.06]];
+const SG=ST.slice(1).map(r=>[r[0],r[1]+.002,r[2]*1.04,r[3]*1.06]);
+const SLg=[[-.06,.567,.088,.088],[.04,.569,.082,.08],[.14,.572,.07,.066],[.205,.573,.062,.06],[.26,.57,.057,.056],[.34,.565,.058,.057],[.45,.557,.05,.049],[.58,.55,.043,.042],[.70,.545,.036,.036],[.78,.542,.032,.032]];
+function mLoft(S,M,Nr){const V=[],Ix=[],L=S.length,g=j=>S[Math.max(0,Math.min(L-1,j))],cat=(a,b,c,d,t)=>.5*(2*b+(-a+c)*t+(2*a-5*b+4*c-d)*t*t+(-a+3*b-3*c+d)*t*t*t),R=[];
+ for(let i=0;i<=M;i++){const u=i/M*(L-1),k=Math.min(L-2,Math.floor(u)),t=u-k;R.push([0,1,2,3].map(c=>cat(g(k-1)[c],g(k)[c],g(k+1)[c],g(k+2)[c],t)))}
+ R.forEach((r,i)=>{for(let j=0;j<=Nr;j++){const a=j/Nr*6.2832,c=Math.cos(a),s=Math.sin(a),n=nrm([c/r[2],s/r[3],0]);V.push(r[2]*c,r[1]+r[3]*s,r[0],...n,j/Nr,i/M)}});
+ for(let i=0;i<M;i++)for(let j=0;j<Nr;j++){const a=i*(Nr+1)+j,b=a+Nr+1;Ix.push(a,b,a+1,a+1,b,b+1)}return mk(V,Ix)}
+function prof(S,z){if(z<=S[0][0])return null;for(let i=0;i<S.length-1;i++)if(z<=S[i+1][0]){const t=(z-S[i][0])/(S[i+1][0]-S[i][0]);return[1,2,3].map(c=>S[i][c]+(S[i+1][c]-S[i][c])*t)}return null}
+const ell=(S,x,z)=>{const p=prof(S,z);return!p||Math.abs(x)>=p[1]?0:p[0]+p[2]*Math.sqrt(1-(x/p[1])**2)};
+const topH=(x,z)=>Math.max(.5,ell(SG,x,z),ell(SLg,x-.07,z),ell(SLg,x+.07,z));
+function mDrape(){const nx=46,nz=36,X0=-.36,Z0=-.26,Z1=.2,H=[],V=[],Ix=[],sm=(a,b,v)=>{const t=Math.max(0,Math.min(1,(v-a)/(b-a)));return t*t*(3-2*t)};
+ const h=(x,z)=>{let s=0;for(let i=-2;i<=2;i++)for(let j=-2;j<=2;j++)s+=topH(x+i*.014,z+j*.014);let y=Math.max(.514,s/25+.012);y+=.003*Math.sin(z*70+x*14)*sm(.52,.56,y);y-=sm(.3,.36,Math.abs(x))*.07;y-=(1-sm(-.26,-.225,z))*.07;y-=sm(.165,.2,z)*(y-.49);return y};
+ const dx=-2*X0/nx,dz=(Z1-Z0)/nz;
+ for(let i=0;i<=nx;i++){H[i]=[];for(let j=0;j<=nz;j++)H[i][j]=h(X0+i*dx,Z0+j*dz)}
+ for(let i=0;i<=nx;i++)for(let j=0;j<=nz;j++){const a=H[Math.max(0,i-1)][j],b=H[Math.min(nx,i+1)][j],c=H[i][Math.max(0,j-1)],d=H[i][Math.min(nz,j+1)],n=nrm([(a-b)/(2*dx),1,(c-d)/(2*dz)]);V.push(X0+i*dx,H[i][j],Z0+j*dz,...n,i/nx,j/nz)}
+ for(let i=0;i<nx;i++)for(let j=0;j<nz;j++){const a=i*(nz+1)+j,b=a+nz+1;Ix.push(a,b,a+1,a+1,b,b+1)}return mk(V,Ix)}
+const LF={};
+/*ENDLOFT*/
 /* ===== STATE ===== */
 const GR=['bed','rail','clamp','arch','zcar','thcar','ract','optic','mist','dock','motor','cable'];
 const OFF={bed:[0,-.5,0],clamp:[0,-.25,0],rail:[0,.1,0],zcar:[0,.35,0],arch:[0,.75,0],thcar:[.85,.85,0],ract:[.9,.5,0],dock:[.9,.2,0],optic:[-.4,-.05,.35],mist:[.55,-.05,.35],motor:[0,.2,-.45],cable:[0,.12,0]};
@@ -139,13 +181,23 @@ function scene(){
  bd(0,.43,0,.88,.14,1.9,[.82,.9,.9]);bd(0,.35,0,.92,.025,1.95,GY,M);
  [-1,1].forEach(s=>{bd(s*.46,.3,0,.05,.06,1.9,CRM);bd(s*.35,.15,0,.045,.05,1.7,CRM);[-.85,.85].forEach(z=>{Cy('bed',I0,s*.42,.16,z,.022,.28,'y',CRM);Cy('bed',I0,s*.42,.04,z,.045,.05,'z',GRN)});Cy('bed',I0,s*.42,.04,0,.0,0,'y',GRN,{a:0})});
  bd(0,.15,-.85,.8,.04,.05,CRM);bd(0,.15,.85,.8,.04,.05,CRM);bd(0,.5,-1.0,.96,.42,.05,CRM);bd(0,.46,1.0,.96,.34,.05,CRM);
- /* patient (non-graphic) */
- const pt=(g,x,y,z,a,b,c,col)=>Sp('env',I0,x,y,z,a,b,c,col);
- Bx('env',I0,0,.53,-.83,.34,.06,.2,W_);pt(0,0,.6,-.83,.17,.17,.19,[.86,.66,.56]);pt(0,0,.64,-.83,.18,.1,.19,[.55,.55,.58]);
- add(uc,I0,X(T(0,.58,-.52),RX(1.5708),Sc(.4,.38,.14)),[.62,.74,.86],'env');
- add(uc,I0,X(T(0,.56,-.1),RX(1.5708),Sc(.56,.55,.18)),[.9,.93,.97],'env');
- [0,-.15].forEach(x=>{add(uc,I0,X(T(x,.56,.47),RX(1.5708),Sc(.12,.66,.12)),[.86,.66,.56],'env');pt(0,x,.555,.84,.1,.07,.17,[.86,.66,.56])});
- pt(0,0,CY-.006,.45,.075,.02,.1,[.68,.3,.3]);pt(0,0,CY-.003,.45,.055,.02,.075,[.5,.16,.2]);
+ /* patient: supine adult, lofted body, gown, draped blanket, exposed shins (wound on right shin at x=0) */
+ if(!LF.t){LF.t=mLoft(ST,36,28);LF.g=mLoft(SG,34,28);LF.l=mLoft(SLg,40,24);LF.d=mDrape()}
+ Bx('bed',I0,0,.505,0,.9,.01,1.92,[.97,.98,.99]);[-1,1].forEach(s=>Bx('bed',I0,s*.447,.455,0,.008,.1,1.92,[.95,.96,.98]));
+ const ox=-.07,SK=[.87,.67,.57],NS=[.84,.62,.53],GW=[.6,.73,.87],HR=[.66,.66,.7],BL=[.96,.97,.99],br=1+.02*Math.sin(clock*1.7);
+ const pt=(x,y,z,a,b,c,col)=>Sp('env',I0,x+ox,y,z,a,b,c,col);
+ const lb=(p,q,r0,r1,col)=>{const k=Math.round(r0/r1*20)/20;LM[k]=LM[k]||mLimb(k);calls.push({me:LM[k],m:segM([p[0]+ox,p[1],p[2]],[q[0]+ox,q[1],q[2]],2*r1,2*r1,0),col,g:'env',a:1,met:0,mode:0})};
+ const lf=(me,m,col)=>calls.push({me,m,col,g:'env',a:1,met:0,mode:0}),BrM=X(T(ox,.5,0),Sc(1,br,1),T(0,-.5,0));
+ lf(LF.t,BrM,SK);lf(LF.g,BrM,GW);[-1,1].forEach(s=>lf(LF.l,T(ox+s*.07,0,0),SK));lf(LF.d,T(ox,0,0),BL);
+ pt(0,.545,-.83,.42,.085,.3,BL);pt(0,.615,-.8,.17,.15,.24,SK);pt(0,.62,-.845,.18,.14,.18,HR);pt(0,.628,-.72,.15,.1,.06,SK);
+ [-1,1].forEach(s=>{pt(s*.088,.618,-.8,.02,.05,.045,SK);pt(s*.036,.681,-.782,.032,.008,.01,[.2,.15,.15]);pt(s*.038,.686,-.808,.038,.007,.008,HR)});
+ pt(0,.688,-.745,.024,.032,.042,NS);pt(0,.664,-.708,.042,.01,.014,[.7,.38,.38]);
+ [-1,1].forEach(s=>{
+  lb([s*.2,.575,-.5],[s*.285,.55,-.28],.06,.052,GW);pt(s*.285,.55,-.28,.1,.1,.1,GW);
+  lb([s*.285,.55,-.28],[s*.27,.552,-.1],.043,.03,SK);pt(s*.265,.548,-.05,.065,.036,.1,SK);pt(s*.07,.543,.78,.07,.07,.07,SK);
+  lb([s*.07,.53,.812],[s*.085,.69,.865],.04,.042,SK);pt(s*.07,.527,.805,.06,.06,.07,SK);
+  for(let i=0;i<5;i++){const d=i?.014-i*.0008:.022;pt(s*(.054+i*.0155),.705,.874,d,d*1.1,d,SK)}});
+ pt(.07,.603,.45,.08,.022,.12,[.78,.42,.4]);pt(.07,.606,.45,.055,.02,.085,[.6,.22,.24]);pt(.07,.609,.452,.03,.016,.05,[.38,.12,.16]);
  /* rails, clamps, Z drive */
  [-1,1].forEach(s=>{const x=s*.6;
   Bx('rail',I0,x,.5,0,.06,.055,2.1,AL,{...M,sh:1});Bx('rail',I0,x,.532,0,.03,.012,2.1,GRN,M);Bx('rail',I0,x,.5,-1.07,.08,.075,.04,GRN);Bx('rail',I0,x,.5,1.07,.08,.075,.04,GRN);
